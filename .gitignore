@@ -1,7 +1,8 @@
 # Sensitive files and directories
 .env
 .env.*
-data/postprocessing/whatsapp/
+data/postprocessing/whatsapp/*
+!data/postprocessing/whatsapp/.gitkeep
 
 # Virtual environments
 venv/
