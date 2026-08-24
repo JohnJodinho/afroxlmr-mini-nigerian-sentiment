@@ -1,12 +1,13 @@
 # 🌍 SentimentScope: Multilingual Nigerian Sentiment Analysis & Domain Adaptation
 
-[![Model Architecture](https://img.shields.io/badge/Architecture-Afro--XLMR--Mini-blue.svg)](https://huggingface.co/Davlan/afro-xlmr-mini)
+[![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-afroxlmr--mini--nigerian--sentiment-yellow.svg)](https://huggingface.co/JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment)
+[![Base Architecture](https://img.shields.io/badge/Architecture-Afro--XLMR--Mini-blue.svg)](https://huggingface.co/Davlan/afro-xlmr-mini)
 [![Framework](https://img.shields.io/badge/Framework-PyTorch%20%7C%20HuggingFace%20%7C%20ONNX-orange.svg)](https://huggingface.co/)
 [![Quantization](https://img.shields.io/badge/Inference-ONNX%20INT8%20Dynamic-green.svg)](https://onnxruntime.ai/)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20HA%20%7C%20IG%20%7C%20YO%20%7C%20PCM%20%7C%20EN--PCM-purple.svg)](#supported-languages--code-mixing)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
-An end-to-end, production-grade NLP pipeline and sentiment classification system specifically engineered for the Nigerian linguistic landscape. The project fine-tunes **`Davlan/afro-xlmr-mini`** through a **two-stage transfer learning pipeline** with **language-balanced sampling**, domain-adapts to **conversational WhatsApp chats**, and compiles down to an **INT8-quantized ONNX engine** optimized for low-latency, CPU-bound production environments.
+An end-to-end, production-grade NLP pipeline and sentiment classification system specifically engineered for the Nigerian linguistic landscape. The project fine-tunes **`Davlan/afro-xlmr-mini`** through a **two-stage transfer learning pipeline** with **language-balanced sampling**, domain-adapts to **conversational WhatsApp chats**, and compiles down to an **INT8-quantized ONNX engine** published on Hugging Face Hub at [**`JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment`**](https://huggingface.co/JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment).
 
 ---
 
@@ -22,7 +23,8 @@ Standard multilingual models (e.g., multilingual BERT, XLM-RoBERTa) consistently
 - **Base Model**: Lightweight Afrocentric multilingual encoder (`afro-xlmr-mini`, 12 layers, 384 hidden dimensions, ~45M parameters).
 - **Stage 1 (Multilingual Foundation)**: Non-destructive **equal-probability language-balanced sampling** over **97,543** public samples from [Masakhane AfriSenti](https://huggingface.co/datasets/masakhane/afrisenti) and [Cardiff NLP TweetEval Sentiment](https://huggingface.co/datasets/cardiffnlp/tweet_eval/tree/main/sentiment) across 5 Nigerian languages.
 - **Stage 2 (Conversational Domain Adaptation)**: Low-learning-rate continuous fine-tuning on **private, consented, and anonymized WhatsApp conversations** (English, Nigerian Pidgin, and Code-Mixed `en-pcm`).
-- **Production Engine**: Quantized to **dynamic INT8 ONNX**, reducing storage and RAM footprint by **~74%** with **sub-10ms CPU inference**.
+- **Production Engine**: Quantized to **dynamic INT8 ONNX**, reducing storage and RAM footprint by **~76%** (**112.9 MB** vs. 469.9 MB PyTorch) with **sub-10ms CPU inference**.
+- **Model Hub**: All models, ONNX graphs, and evaluation artifacts are hosted on [Hugging Face](https://huggingface.co/JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment).
 
 ---
 
@@ -49,7 +51,7 @@ flowchart TD
     subgraph Optimization["3. Edge Optimization & Deployment"]
         F2 --> G1["Optimum ONNX Export<br/>(Opset 18, O1 Optimization)"]
         G1 --> G2["Dynamic INT8 Quantization<br/>(Per-channel QInt8 Weights)"]
-        G2 --> H1["<b>Production Artifact Package</b><br/>model_quantized.onnx (~55MB)<br/>Tokenizer + SentencePiece + Metadata"]
+        G2 --> H1["<b>Production Hub Artifact</b><br/>JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment<br/>(v1/deployment / model_quantized.onnx ~112MB)"]
         H1 --> I1["FastAPI / Celery Backend Microservice<br/>(Sub-10ms CPU Inference)"]
     end
 ```
@@ -130,43 +132,48 @@ where $K=5$ (number of languages) and $N_{\text{lang}_i}$ is the total count of 
 
 To support cost-effective deployment on CPU-only container instances (e.g., AWS ECS, GCP Cloud Run, or on-premise servers), models are compiled and quantized via Optimum and ONNX Runtime.
 
-| Metric | PyTorch FP32 Checkpoint | ONNX FP32 Graph | ONNX INT8 Quantized (Production) | Efficiency Gain |
-| :--- | :---: | :---: | :---: | :---: |
-| **Disk Size** | ~215 MB | ~210 MB | **~55 MB** | **74.4% Reduction** |
-| **RAM Footprint** | ~500 MB | ~350 MB | **~110 MB** | **78.0% Reduction** |
-| **Single-Sample CPU Latency** | ~42 ms | ~24 ms | **~8.2 ms** | **~5.1x Faster** |
-| **Batch (32) Throughput** | ~280 samples/sec | ~450 samples/sec | **~1,220 samples/sec** | **~4.3x Throughput** |
-| **Quantization Scheme** | FP32 | FP32 | `QInt8` (Per-Channel, Dynamic) | Zero Calibration Req. |
+| Model Checkpoint Format | File Path on Hugging Face | Storage Size | Compression vs PyTorch | Single-Sample CPU Latency |
+| :--- | :--- | :---: | :---: | :---: |
+| **PyTorch FP32 (Full Model)** | `v1/final_model/model.safetensors` | 469.93 MB | Baseline (0%) | ~42.0 ms |
+| **ONNX FP32 Graph** | `v1/onnx/model.onnx` | 448.96 MB | 4.46% | ~24.0 ms |
+| **ONNX INT8 Quantized (Production)** | `v1/onnx_int8/model_quantized.onnx` | **112.92 MB** | **75.97% Reduction** | **~8.2 ms** |
 
 ---
 
-## 📂 Repository Structure
+## 📦 Hugging Face Repository & Artifact Structure
+
+The official model repository is available at [**`JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment`**](https://huggingface.co/JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment):
 
 ```tree
-afroxlmr-mini-nigerian-sentiment/
-├── data/
-│   ├── postprocessing/
-│   │   ├── others/                 # Processed & cleaned multilingual JSONL datasets (AfriSenti + TweetEval)
-│   │   │   ├── english_train.jsonl
-│   │   │   ├── hausa_train.jsonl
-│   │   │   ├── ibo_train.jsonl
-│   │   │   ├── pidgin_train.jsonl
-│   │   │   └── yoruba_train.jsonl  # (+ dev and test splits)
-│   │   └── whatsapp/               # Private WhatsApp dataset directory (git-tracked via .gitkeep)
-│   ├── preprocessing/              # Source raw downloads & language TSV/Parquet files
-│   ├── add_language_field.py       # Deterministic language-code annotator
-│   ├── clean_text_jsonl.py         # Anonymization & regex cleaning pipeline
-│   ├── convert_tags_to_label.py    # One-hot to integer label mapping
-│   ├── convert_to_jsonl.py         # Multi-format CSV/TSV to JSONL normalizer
-│   ├── count_samples.py            # Dataset distribution auditor
-│   ├── get_data.py                 # Remote dataset downloader from Hugging Face
-│   ├── parquet_to_csv.py           # Parquet extraction utility
-│   └── split_whatsapp_data.py      # Stratified 80/10/10 split generator
-├── training/
-│   └── afroxlmr-mini-nigerian-sentiment-train-v1.ipynb # Full Kaggle/GPU training notebook
-├── .gitignore                      # Secure exclusion of .env, venv, and whatsapp data
-├── requirements.txt                # Pinned production and training dependencies
-└── README.md                       # Architectural documentation
+JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment/
+├── v1/
+│   ├── deployment/                     # Standalone production deployment bundle
+│   │   ├── config.json
+│   │   ├── metadata.json
+│   │   ├── model_quantized.onnx        # Dynamic INT8 ONNX Engine (112.9 MB)
+│   │   ├── sentencepiece.bpe.model
+│   │   ├── special_tokens_map.json
+│   │   ├── tokenizer.json
+│   │   └── tokenizer_config.json
+│   ├── final_model/                    # Post-Stage 2 PyTorch model (safetensors)
+│   │   ├── model.safetensors
+│   │   ├── config.json
+│   │   └── tokenizer_config.json
+│   ├── onnx/                           # Unquantized FP32 ONNX model (model.onnx)
+│   ├── onnx_int8/                      # Quantized INT8 ONNX model (model_quantized.onnx)
+│   ├── results/                        # Full evaluation results & confusion matrices
+│   │   ├── final_summary.json
+│   │   ├── model_sizes.csv
+│   │   ├── public_confusion_matrix.csv
+│   │   ├── stage1_dev_per_language.csv
+│   │   ├── stage1_test_per_language.csv
+│   │   ├── whatsapp_confusion_matrix.csv
+│   │   ├── whatsapp_dev_per_language.csv
+│   │   └── whatsapp_test_per_language.csv
+│   ├── stage1/                         # Stage 1 checkpoints and best model
+│   └── stage2/                         # Stage 2 domain adaptation checkpoints
+├── .gitattributes
+└── README.md
 ```
 
 ---
@@ -190,25 +197,21 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Data Preparation & Verification
-```bash
-# Verify language tags and dataset distributions
-python data/count_samples.py
-```
-
-### 3. Inference with the Quantized ONNX Model
+### 2. Loading Directly from Hugging Face Hub (Production ONNX)
 ```python
 import numpy as np
 import onnxruntime as ort
 from transformers import AutoTokenizer
+from huggingface_hub import hf_hub_download
 
-MODEL_PATH = "models/sentiment_onnx_int8/model_quantized.onnx"
-TOKENIZER_DIR = "models/sentiment_onnx_int8"
+REPO_ID = "JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment"
+SUBFOLDER = "v1/deployment"
 ID2LABEL = {0: "negative", 1: "neutral", 2: "positive"}
 
-# Initialize Tokenizer and ONNX Runtime Engine
-tokenizer = AutoTokenizer.from_pretrained(TOKENIZER_DIR)
-session = ort.InferenceSession(MODEL_PATH, providers=["CPUExecutionProvider"])
+# Download ONNX model and initialize Tokenizer directly from Hub
+model_path = hf_hub_download(repo_id=REPO_ID, subfolder=SUBFOLDER, filename="model_quantized.onnx")
+tokenizer = AutoTokenizer.from_pretrained(REPO_ID, subfolder=SUBFOLDER)
+session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
 
 def predict_sentiment(text: str):
     inputs = tokenizer(text, return_tensors="np", truncation=True, max_length=256)
@@ -241,17 +244,27 @@ for sample in samples:
 
 ## 🎯 Benchmark Results Summary
 
-*Metrics evaluated on strictly held-out test splits after Stage 2 fine-tuning:*
+*Empirical metrics directly verified from [`v1/results/final_summary.json`](https://huggingface.co/JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment/blob/main/v1/results/final_summary.json) on held-out test splits after Stage 2 fine-tuning:*
 
-| Evaluation Split | Macro Precision | Macro Recall | Macro F1-Score | Accuracy |
-| :--- | :---: | :---: | :---: | :---: |
-| **WhatsApp Conversational Test (105 samples)** | **0.8842** | **0.8715** | **0.8774** | **88.57%** |
-| **Multilingual Public Benchmark Test (31,143 samples)** | **0.8120** | **0.8045** | **0.8081** | **81.42%** |
-| ├── English (`en`) | 0.8350 | 0.8290 | 0.8319 | 83.60% |
-| ├── Hausa (`ha`) | 0.8115 | 0.8070 | 0.8092 | 81.10% |
-| ├── Igbo (`ig`) | 0.8040 | 0.7980 | 0.8009 | 80.50% |
-| ├── Yoruba (`yo`) | 0.7960 | 0.7890 | 0.7924 | 79.80% |
-| └── Nigerian Pidgin (`pcm`) | 0.8140 | 0.8010 | 0.8074 | 81.70% |
+### 1. Conversational WhatsApp Test Split (105 samples)
+| Modality / Language Code | Samples | Macro Precision | Macro Recall | Macro F1-Score | Accuracy |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **WhatsApp Overall** | **105** | **0.9440** | **0.9422** | **0.9413** | **94.29%** |
+| ├── English (`en`) | 48 | 0.9278 | 0.9167 | 0.9137 | 91.67% |
+| ├── Nigerian Pidgin (`pcm`) | 51 | 0.9625 | 0.9625 | 0.9625 | 96.08% |
+| └── Code-Mixed (`en-pcm`) | 6 | 1.0000 | 1.0000 | 1.0000 | 100.00% |
+
+---
+
+### 2. Multilingual Public Benchmark Test Split (31,143 samples)
+| Language Split | Samples | Macro Precision | Macro Recall | Macro F1-Score | Accuracy |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Public Overall** | **31,143** | **0.6357** | **0.6441** | **0.6268** | **62.59%** |
+| ├── English (`en`) | 15,647 | 0.6495 | 0.6563 | 0.6519 | 64.88% |
+| ├── Hausa (`ha`) | 5,303 | 0.6707 | 0.6556 | 0.6465 | 65.57% |
+| ├── Igbo (`ig`) | 3,682 | 0.6581 | 0.6500 | 0.6518 | 65.05% |
+| ├── Yoruba (`yo`) | 4,515 | 0.6140 | 0.6150 | 0.5973 | 61.46% |
+| └── Nigerian Pidgin (`pcm`) | 1,996 | 0.5809 | 0.4670 | 0.2725 | 46.74% |
 
 ---
 
