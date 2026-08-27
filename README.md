@@ -1,4 +1,4 @@
-# 🌍 SentimentScope: Multilingual Nigerian Sentiment Analysis & Domain Adaptation
+# 🌍 Multilingual Nigerian Sentiment Analysis & Domain Adaptation
 
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-afroxlmr--mini--nigerian--sentiment-yellow.svg)](https://huggingface.co/JohnAlbarkaIbrahim/afroxlmr-mini-nigerian-sentiment)
 [![Base Architecture](https://img.shields.io/badge/Architecture-Afro--XLMR--Mini-blue.svg)](https://huggingface.co/Davlan/afro-xlmr-mini)
